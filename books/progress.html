@@ -440,7 +440,7 @@ function parseDate(txt){
 const toDate=iso=>{const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d)};
 const short=iso=>iso?`${iso.slice(2,4)}.${iso.slice(5,7)}.${iso.slice(8,10)}`:'';
 function fdList(it){const a=asArr(it&&it.finalDates).map(x=>x||''); return a.length?a:[(it&&it.finalDate)||'']}
-function isSeriesItem(it){const pb=planOf(it); return !!(pb&&(pb.series||String(pb.seriesName||'').trim()))}
+function isSeriesItem(it){const pb=planOf(it); return !!(pb&&String(pb.seriesName||'').trim())}
 function fdRow(i,ser,last){return `<div class="fdi" data-i="${i}">${ser?`<span class="vn">${i+1}권</span>`:''}<input class="f date" data-f="finalDate" data-i="${i}" placeholder="예) 26.10.19" inputmode="decimal" aria-label="${ser?(i+1)+'권 ':''}최종 탈고일 (예: 26.10.19)">${ser&&i>0?`<button type="button" class="fdx" data-fdx="${i}" aria-label="${i+1}권 최종 탈고일 칸 빼기" title="이 칸 빼기">×</button>`:''}<div class="dmeta"></div></div>`}
 function renderFd(r,it){
   const box=$('.fdl',r); const ser=isSeriesItem(it); const list=fdList(it); const n=ser?Math.max(1,list.length):1;
@@ -687,7 +687,7 @@ function cmp(a,b){
   if(S.sort==='title'){if(!a.title!==!b.title) return a.title?-1:1; return ko(a.title,b.title)||(a.order||0)-(b.order||0)}
   if(S.sort==='author'){if(!a.author!==!b.author) return a.author?-1:1; return ko(a.author,b.author)||ko(a.title,b.title)}
   if(S.sort==='plan'){const pa=planKey(a), pb2=planKey(b); if(!pa!==!pb2) return pa?-1:1; if(pa!==pb2) return pa-pb2; return ko(a.title,b.title)}
-  const ad=a.finalDate||a.date||'', bd=b.finalDate||b.date||'';
+  const ad=a.finalDate||'', bd=b.finalDate||'';
   if(ad&&!bd) return -1; if(!ad&&bd) return 1;
   if(ad&&bd&&ad!==bd) return S.sort==='asc'?ad.localeCompare(bd):bd.localeCompare(ad);
   return (a.order||0)-(b.order||0);
