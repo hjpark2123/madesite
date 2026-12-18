@@ -107,7 +107,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:30px;margin:0;lette
 /* table */
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto}
 .grid{min-width:1250px}
-.row{display:grid;grid-template-columns:92px minmax(150px,1.3fr) minmax(72px,.55fr) 100px 84px 118px 172px minmax(160px,1.6fr) minmax(120px,1fr) 100px 76px;border-bottom:1px solid var(--line);align-items:stretch}
+.row{display:grid;grid-template-columns:92px minmax(150px,1.3fr) minmax(72px,.55fr) 138px 84px 118px 160px minmax(150px,1.6fr) minmax(110px,1fr) 100px 76px;border-bottom:1px solid var(--line);align-items:stretch}
 .row:last-child{border-bottom:0}
 .head{background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em}
 .head>div{padding:10px 10px}
@@ -134,6 +134,16 @@ h1{font-family:var(--font-display);font-weight:700;font-size:30px;margin:0;lette
 textarea.f{field-sizing:content;min-height:34px;overflow:hidden}
 .f.title{font-weight:600}
 .f.date{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.fdi{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.fdi .vn{font-size:11.5px;font-weight:700;color:var(--muted);flex:none;min-width:22px;padding-left:2px}
+.fdi .f.date{padding-inline:5px}
+.fdi .f.date{flex:1;min-width:0}
+.fdi .dmeta{flex-basis:100%}
+.fdi+.fdi{margin-top:3px}
+.fdx{border:0;background:none;color:var(--faint);font-size:14px;line-height:1;padding:2px 2px;cursor:pointer;flex:none;border-radius:5px}
+.fdx:hover{color:var(--danger);background:var(--danger-bg)}
+.fadd{margin:4px 0 0 4px;border:1px dashed var(--line-strong);background:none;border-radius:7px;font:inherit;font-size:12px;color:var(--muted);padding:3px 8px;cursor:pointer;align-self:flex-start;white-space:nowrap}
+.fadd:hover{color:var(--ink);border-color:var(--ink)}
 .f.date.bad{border-color:var(--danger);background:var(--danger-bg)}
 .dmeta{font-size:11.5px;color:var(--muted);padding:0 8px;font-variant-numeric:tabular-nums;min-height:17px}
 .dmeta .dd{color:var(--focus);font-weight:600}
@@ -429,6 +439,16 @@ function parseDate(txt){
 }
 const toDate=iso=>{const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d)};
 const short=iso=>iso?`${iso.slice(2,4)}.${iso.slice(5,7)}.${iso.slice(8,10)}`:'';
+function fdList(it){const a=asArr(it&&it.finalDates).map(x=>x||''); return a.length?a:[(it&&it.finalDate)||'']}
+function isSeriesItem(it){const pb=planOf(it); return !!(pb&&(pb.series||String(pb.seriesName||'').trim()))}
+function fdRow(i,ser,last){return `<div class="fdi" data-i="${i}">${ser?`<span class="vn">${i+1}권</span>`:''}<input class="f date" data-f="finalDate" data-i="${i}" placeholder="예) 26.10.19" inputmode="decimal" aria-label="${ser?(i+1)+'권 ':''}최종 탈고일 (예: 26.10.19)">${ser&&i>0?`<button type="button" class="fdx" data-fdx="${i}" aria-label="${i+1}권 최종 탈고일 칸 빼기" title="이 칸 빼기">×</button>`:''}<div class="dmeta"></div></div>`}
+function renderFd(r,it){
+  const box=$('.fdl',r); const ser=isSeriesItem(it); const list=fdList(it); const n=ser?Math.max(1,list.length):1;
+  const sig=(ser?'s':'n')+n;
+  if(box.dataset.sig!==sig&&!box.contains(document.activeElement)){box.innerHTML=Array.from({length:n},(_,i)=>fdRow(i,ser)).join(''); box.dataset.sig=sig}
+  $('.fadd',r).hidden=!ser;
+}
+function saveFd(id,list){const clean=list.map(x=>x||''); const nz=clean.filter(Boolean).sort(); saveField(id,'finalDates',clean,0); saveField(id,'finalDate',nz[0]||'',0)}
 function dmeta(iso){
   if(!iso) return '';
   const dt=toDate(iso); const diff=Math.round((dt-today)/86400000);
@@ -437,7 +457,7 @@ function dmeta(iso){
 }
 
 /* ---------- data ---------- */
-const DEF={brand:'',title:'',author:'',finalDate:'',date:'',progress:'',caution:'',order:0,pc:false};
+const DEF={brand:'',title:'',author:'',finalDate:'',finalDates:null,date:'',progress:'',caution:'',order:0,pc:false};
 function realItems(){const o=S.tree.items||{}; return Object.keys(o).filter(k=>o[k]).map(id=>Object.assign({},DEF,o[id],{id}))}
 /* 계획표에만 있는 책도 원고 진행 상황에 줄로 보여 주기 (고치면 그때 저장) */
 function virtualItems(){
@@ -682,7 +702,7 @@ function makeRow(id){
     <div class="cell c-brand"><span class="lbl">브랜드</span><select class="bsel" data-f="brand" aria-label="브랜드">${brandOptions()}</select></div>
     <div class="cell c-title"><span class="lbl">제목</span><div class="tline"><button type="button" class="star" data-star aria-pressed="false" aria-label="주력 도서" title="주력 도서">☆</button><input class="f title" data-f="title" placeholder="제목" aria-label="제목"></div></div>
     <div class="cell c-author"><span class="lbl">저자</span><input class="f" data-f="author" placeholder="저자" aria-label="저자"></div>
-    <div class="cell c-fdate"><span class="lbl">최종 탈고일</span><input class="f date" data-f="finalDate" placeholder="예) 26.10.19" inputmode="decimal" aria-label="최종 탈고일 (예: 26.10.19)"><div class="dmeta"></div></div>
+    <div class="cell c-fdate"><span class="lbl">최종 탈고일</span><div class="fdl"></div><button type="button" class="fadd" hidden>+ 권 추가</button></div>
     <div class="cell c-plan"><span class="lbl">출간 계획</span><textarea class="f date" data-f="plan" rows="1" placeholder="예) 26.12" inputmode="decimal" aria-label="출간 계획 (예: 26.12, 시리즈는 여러 개)"></textarea><div class="dmeta pmeta"></div></div>
     <div class="cell c-status"><span class="lbl">진행 상태</span><select class="ssel" data-pf="status" aria-label="진행 상태"></select></div>
     <div class="cell c-series"><span class="lbl">시리즈</span><div class="serf"><input class="f" data-pf="seriesName" aria-label="시리즈 제목"><input class="f sno" data-pf="seriesNo" inputmode="numeric" aria-label="시리즈 권수"><span class="gw" aria-hidden="true">권</span></div></div>
@@ -702,12 +722,13 @@ function fill(r,it){
   if(st!==ae) st.value=pb?(pb.status||''):''; toneSel(st); st.classList.toggle('blank',!st.value);
   const star=$('.star',r); const on=!!(pb&&pb.star); star.setAttribute('aria-pressed',on); star.textContent=on?'★':'☆';
   r.querySelectorAll('.serf [data-pf]').forEach(el=>{if(el===ae) return; const v=pb?String(pb[el.dataset.pf]??''):''; if(el.value!==v) el.value=v});
+  renderFd(r,it); const fdl=fdList(it);
   r.querySelectorAll('[data-f]').forEach(el=>{
     const f=el.dataset.f; if(el===ae) return;
     if(f==='plan'){const v=planInputAll(it); if(el.value!==v) el.value=v; el.classList.remove('bad'); el.classList.toggle('linked',!!v); const m=$('.pmeta',r); m.classList.remove('err'); m.textContent=''; autosize(el); return}
-    const isD=f==='date'||f==='finalDate'; const v=isD?short(it[f]||''):(it[f]||'');
+    const isD=f==='date'||f==='finalDate'; const iso=f==='finalDate'?(fdl[+el.dataset.i||0]||''):(it[f]||''); const v=isD?short(iso):(it[f]||'');
     if(el.value!==v) el.value=v;
-    if(isD){el.classList.remove('bad'); const m=$('.dmeta',el.parentElement); m.classList.remove('err'); m.innerHTML=dmeta(it[f]||'')}
+    if(isD){el.classList.remove('bad'); const m=$('.dmeta',el.parentElement); m.classList.remove('err'); m.innerHTML=dmeta(iso)}
     if(f==='caution') el.classList.toggle('has',!!v.trim());
     if(el.tagName==='TEXTAREA') autosize(el);
   });
@@ -763,7 +784,7 @@ function detailGrid(it){
   const dm=it.date?dmeta(it.date):'';
   return `<div class="dt-grid">
       <div><div class="dt-k">저자</div><div class="dt-v">${esc(it.author)||'<span class="muted">—</span>'}</div></div>
-      <div><div class="dt-k">최종 탈고일</div><div class="dt-v">${it.finalDate?short(it.finalDate)+(dmeta(it.finalDate)?`<span class="dd">${dmeta(it.finalDate).replace(/<[^>]+>/g,'')}</span>`:''):'<span class="muted">미정</span>'}</div></div>
+      <div><div class="dt-k">최종 탈고일</div><div class="dt-v">${(()=>{const L=fdList(it), ser=isSeriesItem(it)&&L.length>1; const t=L.map((d,i)=>d?(ser?(i+1)+'권 ':'')+short(d)+(dmeta(d)?` <span class="dd">${dmeta(d).replace(/<[^>]+>/g,'')}</span>`:''):'').filter(Boolean); return t.length?t.join('<br>'):'<span class="muted">미정</span>'})()}</div></div>
       <div><div class="dt-k">계약 탈고일</div><div class="dt-v">${it.date?short(it.date)+(dm?`<span class="dd">${dm.replace(/<[^>]+>/g,'')}</span>`:''):'<span class="muted">미정</span>'}</div></div>
       <div><div class="dt-k">출간 계획</div><div class="dt-v">${planAll(it).map(planText).join('\n')||'<span class="muted">—</span>'}</div></div>
       <div><div class="dt-k">진행 상태</div><div class="dt-v">${(()=>{const pb=planOf(it); const n=pb?statusName(pb.status):''; return isPC(it)?`<span class="pcbadge" style="margin:0;padding-right:7px">${esc(n||'PC 교정 중')}</span>`:(n?esc(n):'<span class="muted">—</span>')})()}</div></div>
@@ -855,6 +876,8 @@ function bind(){
   const box=$('#rows');
   box.addEventListener('click',e=>{
     const d=e.target.closest('.del'); if(d){removeItem(d.closest('.row').dataset.id); return}
+    const fa=e.target.closest('.fadd'); if(fa){const r=fa.closest('.row'); const id=r.dataset.id; const list=fdList(item(id)).slice(); list.push(''); saveField(id,'finalDates',list,0); fill(r,item(id)); const ins=r.querySelectorAll('[data-f=finalDate]'); if(ins.length) ins[ins.length-1].focus(); return}
+    const fx=e.target.closest('[data-fdx]'); if(fx){const r=fx.closest('.row'); const id=r.dataset.id; const i=+fx.dataset.fdx; const list=fdList(item(id)).slice(); list.splice(i,1); saveFd(id,list); fx.blur(); $('.fdl',r).dataset.sig=''; fill(r,item(id)); return}
     const pcb=e.target.closest('.pcbadge'); if(pcb){const id=pcb.closest('.row').dataset.id; const first=(statuses()[0]||{}).id||''; if(pcStatusId()&&planOf(item(id))){planSet(id,{status:first},0); toast(`진행 상태를 ‘${statusName(first)||'처음 단계'}’(으)로 바꿨어요.`)} else {saveField(id,'pc',false,0); render()} return}
     const sb=e.target.closest('[data-star]'); if(sb){const id=sb.closest('.row').dataset.id; const pb=planOf(item(id)); planSet(id,{star:!(pb&&pb.star)},0); return}
   });
@@ -884,8 +907,8 @@ function bind(){
       const p=parseDate(el.value); const m=$('.dmeta',el.parentElement);
       if(!p.ok){el.classList.add('bad'); m.classList.add('err'); m.textContent='26.10.19처럼 입력해 주세요'; return}
       el.value=short(p.iso); m.innerHTML=dmeta(p.iso);
-      const prev=(item(id)||{})[f]||'';
-      if(p.iso!==prev){saveField(id,f,p.iso,0)}
+      if(f==='finalDate'){const cur=item(id); const list=fdList(cur).slice(); const i=+el.dataset.i||0; while(list.length<=i) list.push(''); if(list[i]!==p.iso){list[i]=p.iso; saveFd(id,list)}}
+      else{const prev=(item(id)||{})[f]||''; if(p.iso!==prev){saveField(id,f,p.iso,0)}}
     } else if(f==='plan'){
       const L=parsePlanList(el.value); const m=$('.pmeta',r);
       if(!L.ok){el.classList.add('bad'); m.classList.remove('linked'); m.classList.add('err'); m.textContent='예) 26.12'; return}
