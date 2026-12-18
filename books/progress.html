@@ -107,7 +107,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:30px;margin:0;lette
 /* table */
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto}
 .grid{min-width:1250px}
-.row{display:grid;grid-template-columns:92px minmax(170px,1.3fr) minmax(76px,.55fr) 108px 88px 118px 190px minmax(190px,1.6fr) minmax(140px,1fr) 76px;border-bottom:1px solid var(--line);align-items:stretch}
+.row{display:grid;grid-template-columns:92px minmax(150px,1.3fr) minmax(72px,.55fr) 100px 84px 118px 172px minmax(160px,1.6fr) minmax(120px,1fr) 100px 76px;border-bottom:1px solid var(--line);align-items:stretch}
 .row:last-child{border-bottom:0}
 .head{background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em}
 .head>div{padding:10px 10px}
@@ -201,7 +201,8 @@ textarea.f{field-sizing:content;min-height:34px;overflow:hidden}
   .c-title .lbl{display:none}
   .f.title{font-size:16px}
   .c-author{grid-column:1}
-  .c-date{grid-column:2}
+  .c-fdate{grid-column:2}
+  .c-date{grid-column:1}
   .c-plan{grid-column:1}
   .c-status{grid-column:2}
   .c-series{grid-column:1/-1}
@@ -359,7 +360,7 @@ dialog::backdrop{background:rgba(20,18,28,.4)}
       <div class="chips" id="brand-chips"></div>
       <div class="fst" id="fst"><button type="button" class="sel fst-btn" id="fst-btn" aria-haspopup="true" aria-expanded="false"><span id="fst-t">진행 상태 전체</span><span class="cv" aria-hidden="true">▼</span></button><div class="fst-pop" id="fst-pop" hidden></div></div>
       <input class="search" id="q" type="search" placeholder="제목·저자·내용 검색" aria-label="검색">
-      <div class="sortbar" id="sort" role="group" aria-label="정렬"><span class="k">정렬</span><button type="button" class="chip" data-s="date">탈고일 <span class="ar"></span></button><button type="button" class="chip" data-s="title">제목 ㄱㄴㄷ</button><button type="button" class="chip" data-s="author">저자 ㄱㄴㄷ</button><button type="button" class="chip" data-s="plan">출간 계획순</button><button type="button" class="chip" data-s="order">입력순</button></div>
+      <div class="sortbar" id="sort" role="group" aria-label="정렬"><span class="k">정렬</span><button type="button" class="chip" data-s="date">최종 탈고일 <span class="ar"></span></button><button type="button" class="chip" data-s="title">제목 ㄱㄴㄷ</button><button type="button" class="chip" data-s="author">저자 ㄱㄴㄷ</button><button type="button" class="chip" data-s="plan">출간 계획순</button><button type="button" class="chip" data-s="order">입력순</button></div>
     </div>
   </div>
 
@@ -367,7 +368,7 @@ dialog::backdrop{background:rgba(20,18,28,.4)}
     <div class="sheet">
       <div class="grid" id="grid">
         <div class="row head" role="row">
-          <div>브랜드</div><div><button type="button" class="hs" data-sort="title">제목<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="author">저자<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="date">탈고일<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="plan">출간 계획<span class="ar"></span></button></div><div>진행 상태</div><div>시리즈</div><div>진행 상황</div><div class="h-caution">특별 주의사항</div><div></div>
+          <div>브랜드</div><div><button type="button" class="hs" data-sort="title">제목<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="author">저자<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="date">최종 탈고일<span class="ar"></span></button></div><div><button type="button" class="hs" data-sort="plan">출간 계획<span class="ar"></span></button></div><div>진행 상태</div><div>시리즈</div><div>진행 상황</div><div class="h-caution">특별 주의사항</div><div>계약 탈고일</div><div></div>
         </div>
         <div id="rows"></div>
         <div class="addrow"><button type="button" id="add-bottom">＋ 새 원고 추가</button></div>
@@ -436,7 +437,7 @@ function dmeta(iso){
 }
 
 /* ---------- data ---------- */
-const DEF={brand:'',title:'',author:'',date:'',progress:'',caution:'',order:0,pc:false};
+const DEF={brand:'',title:'',author:'',finalDate:'',date:'',progress:'',caution:'',order:0,pc:false};
 function realItems(){const o=S.tree.items||{}; return Object.keys(o).filter(k=>o[k]).map(id=>Object.assign({},DEF,o[id],{id}))}
 /* 계획표에만 있는 책도 원고 진행 상황에 줄로 보여 주기 (고치면 그때 저장) */
 function virtualItems(){
@@ -666,8 +667,9 @@ function cmp(a,b){
   if(S.sort==='title'){if(!a.title!==!b.title) return a.title?-1:1; return ko(a.title,b.title)||(a.order||0)-(b.order||0)}
   if(S.sort==='author'){if(!a.author!==!b.author) return a.author?-1:1; return ko(a.author,b.author)||ko(a.title,b.title)}
   if(S.sort==='plan'){const pa=planKey(a), pb2=planKey(b); if(!pa!==!pb2) return pa?-1:1; if(pa!==pb2) return pa-pb2; return ko(a.title,b.title)}
-  if(a.date&&!b.date) return -1; if(!a.date&&b.date) return 1;
-  if(a.date&&b.date&&a.date!==b.date) return S.sort==='asc'?a.date.localeCompare(b.date):b.date.localeCompare(a.date);
+  const ad=a.finalDate||a.date||'', bd=b.finalDate||b.date||'';
+  if(ad&&!bd) return -1; if(!ad&&bd) return 1;
+  if(ad&&bd&&ad!==bd) return S.sort==='asc'?ad.localeCompare(bd):bd.localeCompare(ad);
   return (a.order||0)-(b.order||0);
 }
 
@@ -680,12 +682,13 @@ function makeRow(id){
     <div class="cell c-brand"><span class="lbl">브랜드</span><select class="bsel" data-f="brand" aria-label="브랜드">${brandOptions()}</select></div>
     <div class="cell c-title"><span class="lbl">제목</span><div class="tline"><button type="button" class="star" data-star aria-pressed="false" aria-label="주력 도서" title="주력 도서">☆</button><input class="f title" data-f="title" placeholder="제목" aria-label="제목"></div></div>
     <div class="cell c-author"><span class="lbl">저자</span><input class="f" data-f="author" placeholder="저자" aria-label="저자"></div>
-    <div class="cell c-date"><span class="lbl">탈고일</span><input class="f date" data-f="date" placeholder="예) 26.10.19" inputmode="decimal" aria-label="탈고일 (예: 26.10.19)"><div class="dmeta"></div></div>
+    <div class="cell c-fdate"><span class="lbl">최종 탈고일</span><input class="f date" data-f="finalDate" placeholder="예) 26.10.19" inputmode="decimal" aria-label="최종 탈고일 (예: 26.10.19)"><div class="dmeta"></div></div>
     <div class="cell c-plan"><span class="lbl">출간 계획</span><textarea class="f date" data-f="plan" rows="1" placeholder="예) 26.12" inputmode="decimal" aria-label="출간 계획 (예: 26.12, 시리즈는 여러 개)"></textarea><div class="dmeta pmeta"></div></div>
     <div class="cell c-status"><span class="lbl">진행 상태</span><select class="ssel" data-pf="status" aria-label="진행 상태"></select></div>
     <div class="cell c-series"><span class="lbl">시리즈</span><div class="serf"><input class="f" data-pf="seriesName" aria-label="시리즈 제목"><input class="f sno" data-pf="seriesNo" inputmode="numeric" aria-label="시리즈 권수"><span class="gw" aria-hidden="true">권</span></div></div>
     <div class="cell c-prog"><span class="lbl">진행 상황</span><button type="button" class="pcbadge" hidden title="누르면 PC 교정 중 표시를 지워요"><span class="t">PC 교정 중</span><span class="x" aria-hidden="true">×</span></button><textarea class="f" data-f="progress" rows="1" placeholder="진행 상황" aria-label="진행 상황"></textarea></div>
     <div class="cell c-caution"><span class="lbl" style="color:var(--warn-ink)">특별 주의사항</span><textarea class="f caution" data-f="caution" rows="1" placeholder="특별 주의사항" aria-label="특별 주의사항"></textarea></div>
+    <div class="cell c-date"><span class="lbl">계약 탈고일</span><input class="f date" data-f="date" placeholder="예) 26.10.19" inputmode="decimal" aria-label="계약 탈고일 (예: 26.10.19)"><div class="dmeta"></div></div>
     <div class="cell c-del"><button type="button" class="del" aria-label="이 원고 삭제">${DEL_ICON}삭제</button></div>`;
   return r;
 }
@@ -702,9 +705,9 @@ function fill(r,it){
   r.querySelectorAll('[data-f]').forEach(el=>{
     const f=el.dataset.f; if(el===ae) return;
     if(f==='plan'){const v=planInputAll(it); if(el.value!==v) el.value=v; el.classList.remove('bad'); el.classList.toggle('linked',!!v); const m=$('.pmeta',r); m.classList.remove('err'); m.textContent=''; autosize(el); return}
-    const v=f==='date'?short(it.date):(it[f]||'');
+    const isD=f==='date'||f==='finalDate'; const v=isD?short(it[f]||''):(it[f]||'');
     if(el.value!==v) el.value=v;
-    if(f==='date'){el.classList.remove('bad'); const m=$('.dmeta',r); m.classList.remove('err'); m.innerHTML=dmeta(it.date)}
+    if(isD){el.classList.remove('bad'); const m=$('.dmeta',el.parentElement); m.classList.remove('err'); m.innerHTML=dmeta(it[f]||'')}
     if(f==='caution') el.classList.toggle('has',!!v.trim());
     if(el.tagName==='TEXTAREA') autosize(el);
   });
@@ -760,7 +763,8 @@ function detailGrid(it){
   const dm=it.date?dmeta(it.date):'';
   return `<div class="dt-grid">
       <div><div class="dt-k">저자</div><div class="dt-v">${esc(it.author)||'<span class="muted">—</span>'}</div></div>
-      <div><div class="dt-k">탈고일</div><div class="dt-v">${it.date?short(it.date)+(dm?`<span class="dd">${dm.replace(/<[^>]+>/g,'')}</span>`:''):'<span class="muted">미정</span>'}</div></div>
+      <div><div class="dt-k">최종 탈고일</div><div class="dt-v">${it.finalDate?short(it.finalDate)+(dmeta(it.finalDate)?`<span class="dd">${dmeta(it.finalDate).replace(/<[^>]+>/g,'')}</span>`:''):'<span class="muted">미정</span>'}</div></div>
+      <div><div class="dt-k">계약 탈고일</div><div class="dt-v">${it.date?short(it.date)+(dm?`<span class="dd">${dm.replace(/<[^>]+>/g,'')}</span>`:''):'<span class="muted">미정</span>'}</div></div>
       <div><div class="dt-k">출간 계획</div><div class="dt-v">${planAll(it).map(planText).join('\n')||'<span class="muted">—</span>'}</div></div>
       <div><div class="dt-k">진행 상태</div><div class="dt-v">${(()=>{const pb=planOf(it); const n=pb?statusName(pb.status):''; return isPC(it)?`<span class="pcbadge" style="margin:0;padding-right:7px">${esc(n||'PC 교정 중')}</span>`:(n?esc(n):'<span class="muted">—</span>')})()}</div></div>
       <div><div class="dt-k">주력 도서</div><div class="dt-v">${(planOf(it)||{}).star?'<span style="color:var(--star)">★</span> 주력':'<span class="muted">—</span>'}</div></div>
@@ -861,7 +865,7 @@ function bind(){
     const el=e.target; const f=el.dataset.f; if(!f) return; const id=el.closest('.row').dataset.id;
     if(el.tagName==='TEXTAREA') autosize(el);
     if(f==='caution') el.classList.toggle('has',!!el.value.trim());
-    if(f==='date'){el.classList.remove('bad'); const m=$('.dmeta',el.closest('.row')); m.classList.remove('err'); return}
+    if(f==='date'||f==='finalDate'){el.classList.remove('bad'); const m=$('.dmeta',el.parentElement); m.classList.remove('err'); return}
     if(f==='plan'){el.classList.remove('bad'); const m=$('.pmeta',el.closest('.row')); m.classList.remove('err'); return}
     if(f==='brand') return;
     if(f==='progress'&&!e.isComposing&&checkPC(el)) return;
@@ -876,12 +880,12 @@ function bind(){
   });
   box.addEventListener('focusout',e=>{
     const el=e.target; const f=el.dataset.f; if(!f) return; const r=el.closest('.row'); const id=r.dataset.id;
-    if(f==='date'){
-      const p=parseDate(el.value); const m=$('.dmeta',r);
+    if(f==='date'||f==='finalDate'){
+      const p=parseDate(el.value); const m=$('.dmeta',el.parentElement);
       if(!p.ok){el.classList.add('bad'); m.classList.add('err'); m.textContent='26.10.19처럼 입력해 주세요'; return}
       el.value=short(p.iso); m.innerHTML=dmeta(p.iso);
-      const prev=(item(id)||{}).date||'';
-      if(p.iso!==prev){saveField(id,'date',p.iso,0)}
+      const prev=(item(id)||{})[f]||'';
+      if(p.iso!==prev){saveField(id,f,p.iso,0)}
     } else if(f==='plan'){
       const L=parsePlanList(el.value); const m=$('.pmeta',r);
       if(!L.ok){el.classList.add('bad'); m.classList.remove('linked'); m.classList.add('err'); m.textContent='예) 26.12'; return}
