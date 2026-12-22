@@ -65,9 +65,9 @@ body{background:var(--ground);color:var(--ink);font-family:var(--font-ui);font-s
 .ps-m h2 b{font-size:.78em;font-weight:600;color:#5d596c}
 .ps-list{padding:1mm;display:flex;flex-direction:column;gap:.9mm}
 .ps-b{padding:.9mm 1.4mm;border:.25mm solid #dcd9e3;border-radius:1.2mm;background:#fafafc;break-inside:avoid}
-.ps-b.hj{background:#FDEEF4;border-color:#F0C3D6}
-.ps-b.dd{background:#FFF7D4;border-color:#EBD583}
-.ps-b.bj{background:#F2ECFD;border-color:#D3C2F0}
+.ps-b.hj{background:#FEF6F9;border-color:#F6DCE7}
+.ps-b.dd{background:#FFFAE6;border-color:#F1E3A8}
+.ps-b.bj{background:#F7F3FE;border-color:#E2D8F6}
 .ps-t{font-weight:800;font-size:1.08em;color:#111;display:flex;gap:1mm;align-items:baseline;line-height:1.25}
 .ps-t .d{width:1.9mm;height:1.9mm;border-radius:50%;flex:none;transform:translateY(-.2mm);background:#bbb}
 .ps-t .d.hj{background:#F07AAB}.ps-t .d.dd{background:#F5CF2E}.ps-t .d.bj{background:#9A74E0}
@@ -411,7 +411,7 @@ function buildPrint(){
   const und=books.filter(b=>!b.month).sort(ord);
   const tot=books.reduce((t,b)=>t+W(b),0); const cnt=id=>books.filter(b=>b.brand===id).reduce((t,b)=>t+W(b),0);
   const d=new Date(); const today=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-  el.innerHTML=`<div class="ps"><div class="ps-head"><h1>${y}년 출간 계획표</h1><div class="ps-info"><span>총 <b>${tot}</b>권</span>${BRANDS.map(br=>`<span><i style="background:${br.id==='hj'?'#FDEEF4;border-color:#F0C3D6':br.id==='dd'?'#FFF7D4;border-color:#EBD583':'#F2ECFD;border-color:#D3C2F0'}"></i>${br.name} ${cnt(br.id)}</span>`).join('')}<span>★ 주력</span><span>${today} 기준</span></div></div><div class="ps-grid">${cells}</div>${und.length?`<div class="ps-und"><b>월 미정</b>${und.map(b=>esc(b.title||'제목 없음')).join(' · ')}</div>`:''}</div>`;
+  el.innerHTML=`<div class="ps"><div class="ps-head"><h1>${y}년 출간 계획표</h1><div class="ps-info"><span>총 <b>${tot}</b>권</span>${BRANDS.map(br=>`<span><i style="background:${br.id==='hj'?'#FEF6F9;border-color:#F6DCE7':br.id==='dd'?'#FFFAE6;border-color:#F1E3A8':'#F7F3FE;border-color:#E2D8F6'}"></i>${br.name} ${cnt(br.id)}</span>`).join('')}<span>★ 주력</span><span>${today} 기준</span></div></div><div class="ps-grid">${cells}</div>${und.length?`<div class="ps-und"><b>월 미정</b>${und.map(b=>esc(b.title||'제목 없음')).join(' · ')}</div>`:''}</div>`;
   el.classList.add('measure'); const ps=el.firstElementChild; const H=280*96/25.4;
   let lo=6, hi=14, fs=hi; ps.style.setProperty('--ps-fs',hi+'px');
   if(ps.scrollHeight>H){for(let i=0;i<12;i++){fs=(lo+hi)/2; ps.style.setProperty('--ps-fs',fs+'px'); if(ps.scrollHeight>H) hi=fs; else lo=fs} fs=lo; ps.style.setProperty('--ps-fs',fs+'px')}
