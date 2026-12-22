@@ -45,19 +45,21 @@
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font-family:var(--font-ui);font-size:14px;line-height:1.5}
 #print-sheet{display:none}
-#print-sheet.measure{display:block;position:fixed;left:-20000px;top:0;width:281mm;visibility:hidden}
-@page{size:A4 landscape;margin:8mm}
+#print-sheet.measure{display:block;position:fixed;left:-20000px;top:0;width:194mm;visibility:hidden}
+@page{size:A4 portrait;margin:8mm}
 @media print{
   html,body{background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
   body>*:not(#print-sheet){display:none!important}
-  #print-sheet{display:block!important;position:static;visibility:visible;width:281mm;height:193mm;overflow:hidden}
+  #print-sheet{display:block!important;position:static;visibility:visible;width:194mm;height:280mm;overflow:hidden}
 }
-.ps{font-family:var(--font-ui);font-size:var(--ps-fs,10px);color:#1d1b24;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps{height:280mm;display:flex;flex-direction:column;font-family:var(--font-ui);font-size:var(--ps-fs,10px);color:#1d1b24;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:.5mm solid #1d1b24;padding-bottom:1.6mm;margin-bottom:2mm}
 .ps-head h1{margin:0;font-size:2em;font-weight:800;letter-spacing:-.01em}
 .ps-info{display:flex;align-items:center;gap:3mm;font-size:.95em;color:#4b4858;flex-wrap:wrap;justify-content:flex-end}
 .ps-info i{display:inline-block;width:2.2mm;height:2.2mm;border-radius:50%;margin-right:1mm;vertical-align:-.2mm}
-.ps-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.8mm}
+.ps-head{flex:none}
+.ps-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(min-content,1fr));gap:2mm}
+.ps-und{flex:none}
 .ps-m{border:.3mm solid #c9c6d3;border-radius:1.6mm;overflow:hidden;background:#fff}
 .ps-m h2{margin:0;font-size:1.2em;font-weight:800;padding:.9mm 1.6mm;background:#efedf4;display:flex;justify-content:space-between;align-items:baseline}
 .ps-m h2 b{font-size:.78em;font-weight:600;color:#5d596c}
@@ -269,7 +271,7 @@ dialog::backdrop{background:rgba(20,18,30,.45)}
       <span class="sub" id="h-sub">혜지원 · 다정다감 · 북장단</span>
     </div>
     <div class="top-actions">
-      <button class="btn ghost" id="btn-pdf" type="button" title="이 연도의 1~12월을 A4 한 장으로 저장해요">PDF 저장</button>
+      <button class="btn ghost" id="btn-pdf" type="button" title="이 연도의 1~12월을 세로 A4 한 장으로 저장해요">PDF 저장</button>
       <button class="btn ghost" id="btn-settings" type="button">⚙ 설정</button>
       <button class="btn primary" id="btn-add" type="button">＋ 책 추가</button>
     </div>
@@ -407,8 +409,8 @@ function buildPrint(){
   const tot=books.reduce((t,b)=>t+W(b),0); const cnt=id=>books.filter(b=>b.brand===id).reduce((t,b)=>t+W(b),0);
   const d=new Date(); const today=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
   el.innerHTML=`<div class="ps"><div class="ps-head"><h1>${y}년 출간 계획표</h1><div class="ps-info"><span>총 <b>${tot}</b>권</span>${BRANDS.map(br=>`<span><i style="background:${br.id==='hj'?'#F07AAB':br.id==='dd'?'#F5CF2E':'#9A74E0'}"></i>${br.name} ${cnt(br.id)}</span>`).join('')}<span>★ 주력</span><span>${today} 기준</span></div></div><div class="ps-grid">${cells}</div>${und.length?`<div class="ps-und"><b>월 미정</b>${und.map(b=>esc(b.title||'제목 없음')).join(' · ')}</div>`:''}</div>`;
-  el.classList.add('measure'); const ps=el.firstElementChild; const H=193*96/25.4;
-  let lo=6, hi=12, fs=hi; ps.style.setProperty('--ps-fs',hi+'px');
+  el.classList.add('measure'); const ps=el.firstElementChild; const H=280*96/25.4;
+  let lo=6, hi=14, fs=hi; ps.style.setProperty('--ps-fs',hi+'px');
   if(ps.scrollHeight>H){for(let i=0;i<12;i++){fs=(lo+hi)/2; ps.style.setProperty('--ps-fs',fs+'px'); if(ps.scrollHeight>H) hi=fs; else lo=fs} fs=lo; ps.style.setProperty('--ps-fs',fs+'px')}
   el.classList.remove('measure');
 }
