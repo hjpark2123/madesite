@@ -116,10 +116,11 @@ h1{font-family:var(--font-display);font-weight:700;font-size:30px;margin:0;lette
 .hs.on{color:var(--ink)}
 .hs .ar{font-size:10px}
 @media (min-width:761px){
-  body.tbl{height:100dvh;overflow:hidden}
-  body.tbl .wrap{height:100dvh;display:flex;flex-direction:column;padding-block:18px 10px}
-  body.tbl #view-table{flex:1;min-height:0;display:flex;flex-direction:column}
-  body.tbl .sheet{flex:1;min-height:0;overflow:auto}
+  .row.head>div:first-child{border-top-left-radius:12px}
+  .row.head>div:last-child{border-top-right-radius:12px}
+}
+@media (min-width:761px){
+  .sheet{overflow:visible;min-width:1240px}
   .row.head{position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line)}
 }
 .head .h-caution{color:var(--warn-ink)}
