@@ -56,16 +56,19 @@ body{background:var(--ground);color:var(--ink);font-family:var(--font-ui);font-s
 .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:.5mm solid #1d1b24;padding-bottom:1.6mm;margin-bottom:2mm}
 .ps-head h1{margin:0;font-size:2em;font-weight:800;letter-spacing:-.01em}
 .ps-info{display:flex;align-items:center;gap:3mm;font-size:.95em;color:#4b4858;flex-wrap:wrap;justify-content:flex-end}
-.ps-info i{display:inline-block;width:2.2mm;height:2.2mm;border-radius:50%;margin-right:1mm;vertical-align:-.2mm}
+.ps-info i{display:inline-block;width:3mm;height:2.4mm;border-radius:.6mm;margin-right:1mm;vertical-align:-.3mm;border:.25mm solid}
 .ps-head{flex:none}
 .ps-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(min-content,1fr));gap:2mm}
 .ps-und{flex:none}
 .ps-m{border:.3mm solid #c9c6d3;border-radius:1.6mm;overflow:hidden;background:#fff}
 .ps-m h2{margin:0;font-size:1.2em;font-weight:800;padding:.9mm 1.6mm;background:#efedf4;display:flex;justify-content:space-between;align-items:baseline}
 .ps-m h2 b{font-size:.78em;font-weight:600;color:#5d596c}
-.ps-b{padding:.8mm 1.6mm;border-top:.2mm solid #e7e5ee;break-inside:avoid}
-.ps-b:first-of-type{border-top:0}
-.ps-t{font-weight:700;display:flex;gap:1mm;align-items:baseline}
+.ps-list{padding:1mm;display:flex;flex-direction:column;gap:.9mm}
+.ps-b{padding:.9mm 1.4mm;border:.25mm solid #dcd9e3;border-radius:1.2mm;background:#fafafc;break-inside:avoid}
+.ps-b.hj{background:#FDEEF4;border-color:#F0C3D6}
+.ps-b.dd{background:#FFF7D4;border-color:#EBD583}
+.ps-b.bj{background:#F2ECFD;border-color:#D3C2F0}
+.ps-t{font-weight:800;font-size:1.08em;color:#111;display:flex;gap:1mm;align-items:baseline;line-height:1.25}
 .ps-t .d{width:1.9mm;height:1.9mm;border-radius:50%;flex:none;transform:translateY(-.2mm);background:#bbb}
 .ps-t .d.hj{background:#F07AAB}.ps-t .d.dd{background:#F5CF2E}.ps-t .d.bj{background:#9A74E0}
 .ps-t .s{color:#E0A100}
@@ -401,14 +404,14 @@ function buildPrint(){
   const ord=(a,b)=>(!!b.star-!!a.star)||String(a.brand||'').localeCompare(String(b.brand||''))||String(a.title||'').localeCompare(String(b.title||''),'ko');
   const card=b=>{const st=statusById(b.status); const tn=statusTone(st,statusIdx(b.status));
     const ser=b.series&&String(b.seriesName||'').trim()?esc(b.seriesName)+(W(b)>1?` ${W(b)}권`:''):'';
-    return `<div class="ps-b"><div class="ps-t"><span class="d ${esc(b.brand||'')}"></span>${b.star?'<span class="s">★</span>':''}<span>${esc(b.title||'제목 없음')}</span></div><div class="ps-meta">${b.author?`<span>${esc(b.author)}</span>`:''}${ser?`<span>${ser}</span>`:''}${st?`<span class="ps-st" style="background:${tn[0]};color:${tn[1]}">${esc(st.name)}</span>`:''}</div></div>`};
+    return `<div class="ps-b ${esc(b.brand||'')}"><div class="ps-t"><span class="d ${esc(b.brand||'')}"></span>${b.star?'<span class="s">★</span>':''}<span>${esc(b.title||'제목 없음')}</span></div><div class="ps-meta">${b.author?`<span>${esc(b.author)}</span>`:''}${ser?`<span>${ser}</span>`:''}${st?`<span class="ps-st" style="background:${tn[0]};color:${tn[1]}">${esc(st.name)}</span>`:''}</div></div>`};
   let cells='';
   for(let m=1;m<=12;m++){const L=books.filter(b=>b.month===m).sort(ord); const n=L.reduce((t,b)=>t+W(b),0);
-    cells+=`<section class="ps-m"><h2><span>${m}월</span>${n?`<b>${n}권</b>`:''}</h2>${L.length?L.map(card).join(''):'<div class="ps-empty">—</div>'}</section>`}
+    cells+=`<section class="ps-m"><h2><span>${m}월</span>${n?`<b>${n}권</b>`:''}</h2>${L.length?'<div class="ps-list">'+L.map(card).join('')+'</div>':'<div class="ps-empty">—</div>'}</section>`}
   const und=books.filter(b=>!b.month).sort(ord);
   const tot=books.reduce((t,b)=>t+W(b),0); const cnt=id=>books.filter(b=>b.brand===id).reduce((t,b)=>t+W(b),0);
   const d=new Date(); const today=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-  el.innerHTML=`<div class="ps"><div class="ps-head"><h1>${y}년 출간 계획표</h1><div class="ps-info"><span>총 <b>${tot}</b>권</span>${BRANDS.map(br=>`<span><i style="background:${br.id==='hj'?'#F07AAB':br.id==='dd'?'#F5CF2E':'#9A74E0'}"></i>${br.name} ${cnt(br.id)}</span>`).join('')}<span>★ 주력</span><span>${today} 기준</span></div></div><div class="ps-grid">${cells}</div>${und.length?`<div class="ps-und"><b>월 미정</b>${und.map(b=>esc(b.title||'제목 없음')).join(' · ')}</div>`:''}</div>`;
+  el.innerHTML=`<div class="ps"><div class="ps-head"><h1>${y}년 출간 계획표</h1><div class="ps-info"><span>총 <b>${tot}</b>권</span>${BRANDS.map(br=>`<span><i style="background:${br.id==='hj'?'#FDEEF4;border-color:#F0C3D6':br.id==='dd'?'#FFF7D4;border-color:#EBD583':'#F2ECFD;border-color:#D3C2F0'}"></i>${br.name} ${cnt(br.id)}</span>`).join('')}<span>★ 주력</span><span>${today} 기준</span></div></div><div class="ps-grid">${cells}</div>${und.length?`<div class="ps-und"><b>월 미정</b>${und.map(b=>esc(b.title||'제목 없음')).join(' · ')}</div>`:''}</div>`;
   el.classList.add('measure'); const ps=el.firstElementChild; const H=280*96/25.4;
   let lo=6, hi=14, fs=hi; ps.style.setProperty('--ps-fs',hi+'px');
   if(ps.scrollHeight>H){for(let i=0;i<12;i++){fs=(lo+hi)/2; ps.style.setProperty('--ps-fs',fs+'px'); if(ps.scrollHeight>H) hi=fs; else lo=fs} fs=lo; ps.style.setProperty('--ps-fs',fs+'px')}
